@@ -100,4 +100,56 @@ public class BicycleDao {
             return false;
         }
     }
+
+    // SOFT DELETE: marks a bicycle RETIRED (row is kept for rental history). Logs BICYCLE_RETIRED.
+    public boolean retireBicycle(int staffId, int bikeId) {
+        String selectSql = "SELECT status FROM bicycles WHERE bike_id = ?";
+        String updateSql = "UPDATE bicycles SET status = 'RETIRED' WHERE bike_id = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            try (PreparedStatement select = conn.prepareStatement(selectSql)) {
+                select.setInt(1, bikeId);
+                try (ResultSet rs = select.executeQuery()) {
+                    if (!rs.next()) {
+                        return false;
+                    }
+                    String status = rs.getString("status");
+                    if (status.equals("RENTED") || status.equals("RETIRED")) {
+                        return false;
+                    }
+                }
+            }
+            try (PreparedStatement update = conn.prepareStatement(updateSql)) {
+                update.setInt(1, bikeId);
+                if (update.executeUpdate() == 0) {
+                    return false;
+                }
+            }
+            activityLogDao.logAction(staffId, "BICYCLE_RETIRED",
+                    "Staff [" + staffId + "] retired Bike #" + bikeId);
+            return true;
+        } catch (SQLException e) {
+            System.err.println("Error retiring bicycle: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // Repair notes are stored in the audit trail as REPAIR_NOTE entries.
+    public boolean addRepairNote(int staffId, int bikeId, String note) {
+        String sql = "SELECT 1 FROM bicycles WHERE bike_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, bikeId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (!rs.next()) {
+                    return false;
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error checking bicycle: " + e.getMessage());
+            return false;
+        }
+        return activityLogDao.logAction(staffId, "REPAIR_NOTE",
+                "Bike #" + bikeId + " repair note: " + note);
+    }
 }

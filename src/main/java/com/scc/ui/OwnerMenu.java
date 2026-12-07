@@ -9,11 +9,13 @@ public class OwnerMenu {
     private final UserDao userDao;
     private final Scanner scanner;
     private final AdminMenu adminMenu;
+    private final BicycleMenu bicycleMenu;
 
     public OwnerMenu(UserDao userDao, Scanner scanner) {
         this.userDao = userDao;
         this.scanner = scanner;
         this.adminMenu = new AdminMenu(userDao, scanner);
+        this.bicycleMenu = new BicycleMenu(scanner);
     }
 
     public void display(User owner) {
@@ -43,7 +45,11 @@ public class OwnerMenu {
                     adminMenu.viewAuditLogs(owner);
                     break;
                 case "2":
+                    bicycleMenu.display(owner);
+                    break;
                 case "3":
+                    bicycleMenu.viewBikes();
+                    break;
                 case "4":
                 case "5":
                 case "6":

@@ -39,7 +39,7 @@ public class AdminMenu {
             System.out.print("Choose an option: ");
 
             switch (scanner.nextLine().trim()) {
-                case "1" -> comingSoon();
+                case "1" -> createUser(admin);
                 case "2" -> {
                     System.out.println("\nALL SYSTEM USERS");
                     printUserTable(userDao.getAllUsers());
@@ -50,7 +50,7 @@ public class AdminMenu {
                 }
                 case "4" -> approveUserAccount(admin);
                 case "5" -> updateUser(admin);
-                case "6" -> comingSoon();
+                case "6" -> deleteUser(admin);
                 case "7" -> viewAuditLogs(admin);
                 case "0" -> running = false;
                 default -> System.out.println("Invalid choice. Please enter a number from 0 to 7.");
