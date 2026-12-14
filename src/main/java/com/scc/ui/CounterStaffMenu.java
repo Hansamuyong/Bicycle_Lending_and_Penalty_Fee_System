@@ -8,10 +8,16 @@ import java.util.Scanner;
 public class CounterStaffMenu {
     private final UserDao userDao;
     private final Scanner scanner;
+    private final CustomerMenu customerMenu;
+    private final BicycleMenu bicycleMenu;
+    private final RentalMenu rentalMenu;
 
     public CounterStaffMenu(UserDao userDao, Scanner scanner) {
         this.userDao = userDao;
         this.scanner = scanner;
+        this.customerMenu = new CustomerMenu(scanner);
+        this.bicycleMenu = new BicycleMenu(scanner);
+        this.rentalMenu = new RentalMenu(scanner);
     }
 
     public void display(User staff) {
@@ -34,13 +40,25 @@ public class CounterStaffMenu {
 
             switch (input) {
                 case "1":
+                    customerMenu.registerCustomer(staff);
+                    break;
                 case "2":
+                    customerMenu.editCustomer(staff);
+                    break;
                 case "3":
+                    customerMenu.searchHistory(staff);
+                    break;
                 case "4":
+                    bicycleMenu.viewBikes();
+                    break;
                 case "5":
+                    rentalMenu.borrowBicycle(staff);
+                    break;
                 case "6":
+                    rentalMenu.returnBicycle(staff);
+                    break;
                 case "7":
-                    comingSoon();
+                    rentalMenu.cancelRental(staff, false);
                     break;
                 case "0":
                     System.out.println("Logging out... Goodbye!");
@@ -50,9 +68,5 @@ public class CounterStaffMenu {
                     System.out.println("Invalid choice. Please enter a number from 0 to 7.");
             }
         }
-    }
-
-    private void comingSoon() {
-        System.out.println(">> Coming soon.");
     }
 }

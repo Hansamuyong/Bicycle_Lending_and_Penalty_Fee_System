@@ -10,12 +10,16 @@ public class OwnerMenu {
     private final Scanner scanner;
     private final AdminMenu adminMenu;
     private final BicycleMenu bicycleMenu;
+    private final CustomerMenu customerMenu;
+    private final RentalMenu rentalMenu;
 
     public OwnerMenu(UserDao userDao, Scanner scanner) {
         this.userDao = userDao;
         this.scanner = scanner;
         this.adminMenu = new AdminMenu(userDao, scanner);
         this.bicycleMenu = new BicycleMenu(scanner);
+        this.customerMenu = new CustomerMenu(scanner);
+        this.rentalMenu = new RentalMenu(scanner);
     }
 
     public void display(User owner) {
@@ -51,10 +55,16 @@ public class OwnerMenu {
                     bicycleMenu.viewBikes();
                     break;
                 case "4":
+                    rentalMenu.updateRates(owner);
+                    break;
                 case "5":
+                    customerMenu.display(owner);
+                    break;
                 case "6":
+                    rentalMenu.cancelRental(owner, true);
+                    break;
                 case "7":
-                    comingSoon();
+                    rentalMenu.dailyReport();
                     break;
                 case "0":
                     System.out.println("Logging out... Goodbye!");
@@ -66,7 +76,4 @@ public class OwnerMenu {
         }
     }
 
-    private void comingSoon() {
-        System.out.println(">> Coming soon.");
-    }
 }

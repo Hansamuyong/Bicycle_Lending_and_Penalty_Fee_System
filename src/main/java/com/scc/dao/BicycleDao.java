@@ -152,4 +152,36 @@ public class BicycleDao {
         return activityLogDao.logAction(staffId, "REPAIR_NOTE",
                 "Bike #" + bikeId + " repair note: " + note);
     }
+
+    // Owner rate update: changes the hourly rental rate of a bicycle that is not retired (logs RATE_UPDATED).
+    public boolean updateHourlyRate(int staffId, int bikeId, double newRate) {
+        String selectSql = "SELECT hourly_rate, status FROM bicycles WHERE bike_id = ?";
+        String updateSql = "UPDATE bicycles SET hourly_rate = ? WHERE bike_id = ?";
+        double oldRate;
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            try (PreparedStatement select = conn.prepareStatement(selectSql)) {
+                select.setInt(1, bikeId);
+                try (ResultSet rs = select.executeQuery()) {
+                    if (!rs.next() || "RETIRED".equals(rs.getString("status"))) {
+                        return false;
+                    }
+                    oldRate = rs.getDouble("hourly_rate");
+                }
+            }
+            try (PreparedStatement update = conn.prepareStatement(updateSql)) {
+                update.setDouble(1, newRate);
+                update.setInt(2, bikeId);
+                if (update.executeUpdate() == 0) {
+                    return false;
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error updating hourly rate: " + e.getMessage());
+            return false;
+        }
+        activityLogDao.logAction(staffId, "RATE_UPDATED",
+                String.format("Staff [%d] changed Bike #%d rate from P%.2f to P%.2f per hour",
+                        staffId, bikeId, oldRate, newRate));
+        return true;
+    }
 }

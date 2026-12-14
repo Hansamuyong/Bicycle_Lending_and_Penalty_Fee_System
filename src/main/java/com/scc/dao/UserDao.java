@@ -28,7 +28,7 @@ public class UserDao {
                     pstmt.setString(1, "Shop");
                     pstmt.setString(2, "Owner");
                     pstmt.setString(3, "owner");
-                    pstmt.setString(4, "owner123");
+                    pstmt.setString(4, PasswordHasher.hash("owner123"));
                     pstmt.executeUpdate();
                     System.out.println("--- Default Owner Created (Username: owner | Password: owner123)");
                 }
@@ -48,7 +48,7 @@ public class UserDao {
             pstmt.setString(1, firstName);
             pstmt.setString(2, lastName);
             pstmt.setString(3, username);
-            pstmt.setString(4, password);
+            pstmt.setString(4, PasswordHasher.hash(password));
             pstmt.setString(5, role.toUpperCase());
             pstmt.executeUpdate();
             System.out.println("---- Registration successful. Please wait for the Shop Owner's approval.");
@@ -77,7 +77,7 @@ public class UserDao {
 
     public User login(String username, String password) {
         String sql = "SELECT user_id, first_name, last_name, username, password, user_role, status "
-                + "FROM users WHERE username = ? AND password = ?";
+                + "FROM users WHERE username = ?";
 
         User user = null;
 
@@ -85,10 +85,9 @@ public class UserDao {
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, username);
-            pstmt.setString(2, password);
 
             try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
+                if (rs.next() && PasswordHasher.matches(password, rs.getString("password"))) {
                     String status = rs.getString("status");
                     if ("PENDING".equalsIgnoreCase(status)) {
                         System.out.println(" -> Account is pending. Waiting for approval.");
@@ -197,7 +196,7 @@ public class UserDao {
             pstmt.setString(1, firstName);
             pstmt.setString(2, lastName);
             pstmt.setString(3, username);
-            pstmt.setString(4, password);
+            pstmt.setString(4, PasswordHasher.hash(password));
             pstmt.setString(5, role.toUpperCase());
             pstmt.setString(6, status.toUpperCase());
             pstmt.executeUpdate();

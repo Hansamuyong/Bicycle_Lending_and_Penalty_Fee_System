@@ -401,9 +401,6 @@ public class AdminMenu {
     // ---------------------------------------------------------------
     // HELPERS
     // ---------------------------------------------------------------
-    private void comingSoon() {
-        System.out.println(">> Coming soon.");
-    }
 
     private void cancelled(String action) {
         System.out.println(action + " cancelled.");
